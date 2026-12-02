@@ -42,6 +42,14 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     Slice<Product> findByPriceGreaterThan(BigDecimal price, Pageable pagable);
 
+    //EX10
+    Optional<Product> findFirstByCategoryOrderByPriceDesc(Category category);
+    long countByActiveTrueAndStockLessThan(int stock);
+    List<Product> findByAddedOnBetweenOrderByNameAsc(LocalDate start, LocalDate end);
+
+    @Query("SELECT AVG(p.price) FROM Product p WHERE p.category = :category")
+    Double findAveragePriceByCategory(@Param("category") Category category);
+
     //EX7
     @Query("select p from Product p " + "where p.stock > 0 and p.price <= :maxPrice order by p.price")
     List<Product> findInStockUpTo(@Param("maxPrice") BigDecimal maxPrice);
@@ -62,4 +70,9 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     @Transactional
     @Query("UPDATE Product p SET p.active = false WHERE p.stock = 0")
     int deactivateOutOfStock();
+
+    //EX9
+    @Transactional
+    long deleteByActiveFalse();
+
 }

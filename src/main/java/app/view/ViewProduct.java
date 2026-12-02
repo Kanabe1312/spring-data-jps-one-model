@@ -52,9 +52,15 @@ public class ViewProduct {
        // queryInStock();
         //queryStockValue();
         //querySkuPrefix();7
-        //modificareSave();
-        //modificareDeactivate();
+        modificareSave();
+        modificareDeactivate();
         paginare6B7();
+        stergereBlackTea();
+        stergereProduseInactive();
+        celMaiScumpPastry();
+        numarProduseActiveStocMic();
+        produseAdaugateInMai();
+        mediaPreturiTea();
     }
 
 
@@ -363,7 +369,46 @@ public class ViewProduct {
         productRepository.findByActiveTrue().forEach(product ->System.out.println(product.getName()));
     }
 
+    //EX9
 
+    private void stergereBlackTea() {
+        Optional<Product> blackTea = productRepository.findBySku("TEA-0002");
+
+        if (blackTea.isPresent()) {
+            productRepository.deleteById(blackTea.get().getId());
+        }
+
+        System.out.println(productRepository.existsBySku("TEA-0002"));
+    }
+    private void stergereProduseInactive() {
+        long sterse = productRepository.deleteByActiveFalse();
+
+        System.out.println("Sterse: " + sterse);
+        System.out.println("Produse: " + productRepository.count());
+    }
+
+    //EX10
+    private void celMaiScumpPastry() {
+        productRepository.findFirstByCategoryOrderByPriceDesc(Category.PASTRY)
+                .ifPresent(product -> System.out.println(product.getName()));
+    }
+
+    private void numarProduseActiveStocMic() {
+        long rezultat = productRepository.countByActiveTrueAndStockLessThan(5);
+
+        System.out.println("Produse active cu stock < 5: " + rezultat);
+    }
+    private void produseAdaugateInMai() {
+        List<Product> produse = productRepository.findByAddedOnBetweenOrderByNameAsc(
+                LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31));
+
+        produse.forEach(System.out::println);
+    }
+    private void mediaPreturiTea() {
+        Double rezultat = productRepository.findAveragePriceByCategory(Category.TEA);
+
+        System.out.println("Media preturilor TEA: " + rezultat);
+    }
 
 
 
